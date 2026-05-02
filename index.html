@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Survive the Disaster</title>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c96b;
+    --bg-dark: #0d0d0d;
+    --bg-panel: #141414;
+    --bg-card: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #e0d5b0;
+    --text-dim: #8a7f5a;
+    --purple: #9b59b6;
+    --blue: #3498db;
+    --yellow: #f1c40f;
+    --red: #e74c3c;
+    --gray: #7f8c8d;
+    --green: #27ae60;
+    --orange: #e67e22;
+    --teal: #1abc9c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg-dark);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── ROLE SELECT ── */
+  #screen-role {
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a1200 0%, #0d0d0d 70%);
+    padding: 24px;
+    gap: 32px;
+  }
+
+  .role-logo {
+    text-align: center;
+  }
+  .role-logo .game-title {
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .role-logo .game-sub {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(201,168,76,0.5);
+  }
+  .role-logo .game-sub2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 3px;
+  }
+  .logo-divider {
+    width: 80px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 12px auto;
+  }
+
+  .role-ask {
+    text-align: center;
+    font-size: 15px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .role-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .role-btn {
+    border: none;
+    border-radius: 12px;
+    padding: 20px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: transform 0.1s, filter 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .role-btn:active { transform: scale(0.97); }
+
+  .role-btn.player {
+    background: linear-gradient(135deg, #1a2a4a 0%, #0f1e35 100%);
+    border: 2px solid var(--blue);
+    color: #7ec8ff;
+  }
+  .role-btn.player .btn-icon { font-size: 32px; }
+  .role-btn.player .btn-label { color: #7ec8ff; }
+  .role-btn.player .btn-desc { font-size: 11px; font-weight: 400; color: #4a7a9b; margin-top: 2px; letter-spacing: 0; text-transform: none; }
+
+  .role-btn.moderator {
+    background: linear-gradient(135deg, #2a1a0a 0%, #1a0f05 100%);
+    border: 2px solid var(--gold);
+    color: var(--gold);
+  }
+  .role-btn.moderator .btn-icon { font-size: 32px; }
+  .role-btn.moderator .btn-label { color: var(--gold); }
+  .role-btn.moderator .btn-desc { font-size: 11px; font-weight: 400; color: #7a5a20; margin-top: 2px; letter-spacing: 0; text-transform: none; }
+
+  .btn-text { display: flex; flex-direction: column; text-align: left; }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background: #0f0f0f;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-back {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .topbar-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    flex: 1;
+  }
+  .topbar-badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .badge-player { background: rgba(52,152,219,0.2); color: var(--blue); border: 1px solid rgba(52,152,219,0.4); }
+  .badge-mod { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+
+  /* ── PLAYER SCREEN ── */
+  .player-content {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ref-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .ref-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.1), transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .ref-card-header .header-icon { font-size: 18px; }
+  .ref-card-header .header-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .ref-card-header .header-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* Disaster chips */
+  .disaster-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .chip-icon { font-size: 20px; flex-shrink: 0; }
+  .chip-name { font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+  .chip-th   { font-size: 10px; color: var(--text-dim); margin-top: 1px; }
+
+  .chip-blue   { background: rgba(52,152,219,0.12);  border-color: rgba(52,152,219,0.3); }
+  .chip-blue .chip-name { color: #7ec8ff; }
+  .chip-purple { background: rgba(155,89,182,0.12); border-color: rgba(155,89,182,0.3); }
+  .chip-purple .chip-name { color: #c39bd3; }
+  .chip-red    { background: rgba(231,76,60,0.12);  border-color: rgba(231,76,60,0.3); }
+  .chip-red .chip-name { color: #f1948a; }
+  .chip-yellow { background: rgba(241,196,15,0.1);  border-color: rgba(241,196,15,0.25); }
+  .chip-yellow .chip-name { color: #f7dc6f; }
+  .chip-orange { background: rgba(230,126,34,0.12); border-color: rgba(230,126,34,0.3); }
+  .chip-orange .chip-name { color: #f0a051; }
+  .chip-brown  { background: rgba(150,100,50,0.15); border-color: rgba(150,100,50,0.3); }
+  .chip-brown .chip-name { color: #c8a46e; }
+
+  /* Shelter rows */
+  .shelter-list { padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+
+  .shelter-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    border-radius: 10px;
+    gap: 12px;
+    border: 1px solid transparent;
+  }
+  .shelter-row.tsunami   { background: rgba(155,89,182,0.15); border-color: rgba(155,89,182,0.35); }
+  .shelter-row.flooding  { background: rgba(52,152,219,0.15); border-color: rgba(52,152,219,0.35); }
+  .shelter-row.chemical  { background: rgba(241,196,15,0.12); border-color: rgba(241,196,15,0.3); }
+  .shelter-row.nuclear   { background: rgba(231,76,60,0.15);  border-color: rgba(231,76,60,0.35); }
+  .shelter-row.underground { background: rgba(100,100,100,0.15); border-color: rgba(100,100,100,0.3); }
+  .shelter-row.open      { background: rgba(39,174,96,0.12);  border-color: rgba(39,174,96,0.3); }
+
+  .shelter-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .shelter-row.tsunami .shelter-icon   { background: rgba(155,89,182,0.3); }
+  .shelter-row.flooding .shelter-icon  { background: rgba(52,152,219,0.3); }
+  .shelter-row.chemical .shelter-icon  { background: rgba(241,196,15,0.25); }
+  .shelter-row.nuclear .shelter-icon   { background: rgba(231,76,60,0.3); }
+  .shelter-row.underground .shelter-icon { background: rgba(100,100,100,0.3); }
+  .shelter-row.open .shelter-icon      { background: rgba(39,174,96,0.25); }
+
+  .shelter-info { flex: 1; }
+  .shelter-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .shelter-row.tsunami .shelter-name   { color: #c39bd3; }
+  .shelter-row.flooding .shelter-name  { color: #7ec8ff; }
+  .shelter-row.chemical .shelter-name  { color: #f7dc6f; }
+  .shelter-row.nuclear .shelter-name   { color: #f1948a; }
+  .shelter-row.underground .shelter-name { color: #bdc3c7; }
+  .shelter-row.open .shelter-name      { color: #82e0aa; }
+
+  .shelter-color-tag {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  .shelter-cap {
+    font-size: 24px;
+    font-weight: 900;
+    flex-shrink: 0;
+    text-align: right;
+    min-width: 48px;
+  }
+  .cap-label { font-size: 10px; color: var(--text-dim); text-align: right; margin-top: -2px; }
+
+  .shelter-row.tsunami .shelter-cap   { color: #c39bd3; }
+  .shelter-row.flooding .shelter-cap  { color: #7ec8ff; }
+  .shelter-row.chemical .shelter-cap  { color: #f7dc6f; }
+  .shelter-row.nuclear .shelter-cap   { color: #f1948a; }
+  .shelter-row.underground .shelter-cap { color: #bdc3c7; }
+  .shelter-row.open .shelter-cap      { color: #82e0aa; font-size: 13px; font-weight: 700; }
+
+  .note-box {
+    margin: 8px 8px 12px;
+    padding: 10px 12px;
+    background: rgba(231,76,60,0.1);
+    border: 1px solid rgba(231,76,60,0.25);
+    border-radius: 8px;
+    font-size: 11px;
+    color: #f1948a;
+    line-height: 1.5;
+  }
+  .note-box b { color: #e74c3c; }
+
+  /* Overcapacity warning */
+  .warn-box {
+    margin: 8px 8px 12px;
+    padding: 10px 12px;
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* ── MODERATOR SCREEN ── */
+  .mod-content { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+  .mod-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .mod-section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.1), transparent);
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .mod-section-header .sec-icon { font-size: 18px; }
+  .mod-section-header .sec-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    flex: 1;
+  }
+  .sec-chevron {
+    font-size: 12px;
+    color: var(--text-dim);
+    transition: transform 0.2s;
+  }
+  .mod-section.open .sec-chevron { transform: rotate(180deg); }
+  .mod-section-body { display: none; padding: 12px; }
+  .mod-section.open .mod-section-body { display: block; }
+
+  /* Disaster cards */
+  .disaster-grid { display: flex; flex-direction: column; gap: 10px; }
+
+  .disaster-card {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .disaster-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .disaster-icon { font-size: 20px; }
+  .disaster-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex: 1;
+  }
+  .dis-chevron { font-size: 11px; color: var(--text-dim); transition: transform 0.2s; }
+  .disaster-card.open .dis-chevron { transform: rotate(180deg); }
+
+  .disaster-body { display: none; padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.05); }
+  .disaster-card.open .disaster-body { display: block; }
+
+  /* Group label divider */
+  .group-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 6px 4px 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 10px;
+  }
+
+  /* Color themes per disaster */
+  .dc-typhoon  { background: rgba(52,152,219,0.08); border-color: rgba(52,152,219,0.25); }
+  .dc-typhoon .disaster-header  { background: rgba(52,152,219,0.12); }
+  .dc-typhoon .disaster-name    { color: #7ec8ff; }
+
+  .dc-nuclear  { background: rgba(231,76,60,0.08); border-color: rgba(231,76,60,0.25); }
+  .dc-nuclear .disaster-header  { background: rgba(231,76,60,0.12); }
+  .dc-nuclear .disaster-name    { color: #f1948a; }
+
+  .dc-pandemic { background: rgba(155,89,182,0.08); border-color: rgba(155,89,182,0.25); }
+  .dc-pandemic .disaster-header { background: rgba(155,89,182,0.12); }
+  .dc-pandemic .disaster-name   { color: #c39bd3; }
+
+  .dc-sabotage { background: rgba(231,76,60,0.06); border-color: rgba(231,76,60,0.2); }
+  .dc-sabotage .disaster-header { background: rgba(231,76,60,0.1); }
+  .dc-sabotage .disaster-name   { color: #ec7063; }
+
+  .dc-earth    { background: rgba(100,180,100,0.07); border-color: rgba(100,180,100,0.22); }
+  .dc-earth .disaster-header    { background: rgba(100,180,100,0.1); }
+  .dc-earth .disaster-name      { color: #82c882; }
+
+  .dc-tsunami  { background: rgba(52,152,219,0.07); border-color: rgba(52,152,219,0.2); }
+  .dc-tsunami .disaster-header  { background: rgba(52,152,219,0.1); }
+  .dc-tsunami .disaster-name    { color: #7ec8ff; }
+
+  .dc-land     { background: rgba(150,100,50,0.1); border-color: rgba(150,100,50,0.25); }
+  .dc-land .disaster-header     { background: rgba(150,100,50,0.13); }
+  .dc-land .disaster-name       { color: #c8a46e; }
+
+  .dc-flood    { background: rgba(52,100,200,0.08); border-color: rgba(52,100,200,0.22); }
+  .dc-flood .disaster-header    { background: rgba(52,100,200,0.11); }
+  .dc-flood .disaster-name      { color: #85a8e8; }
+
+  .dc-rain     { background: rgba(100,150,220,0.07); border-color: rgba(100,150,220,0.2); }
+  .dc-rain .disaster-header     { background: rgba(100,150,220,0.1); }
+  .dc-rain .disaster-name       { color: #a0c4f0; }
+
+  .dc-fire     { background: rgba(230,126,34,0.08); border-color: rgba(230,126,34,0.25); }
+  .dc-fire .disaster-header     { background: rgba(230,126,34,0.12); }
+  .dc-fire .disaster-name       { color: #f0a051; }
+
+  .dc-chem     { background: rgba(241,196,15,0.07); border-color: rgba(241,196,15,0.2); }
+  .dc-chem .disaster-header     { background: rgba(241,196,15,0.1); }
+  .dc-chem .disaster-name       { color: #f7dc6f; }
+
+  .dc-volc     { background: rgba(180,60,20,0.08); border-color: rgba(180,60,20,0.22); }
+  .dc-volc .disaster-header     { background: rgba(180,60,20,0.12); }
+  .dc-volc .disaster-name       { color: #e8855a; }
+
+  /* Sub-outcome rows */
+  .outcome-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .outcome-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .outcome-dice {
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    white-space: nowrap;
+    min-width: 52px;
+    text-align: center;
+  }
+  .outcome-name { font-size: 13px; font-weight: 600; flex: 1; }
+  .outcome-pct {
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* Zone death table */
+  .zone-table { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+  .zone-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(231,76,60,0.08);
+    border: 1px solid rgba(231,76,60,0.15);
+  }
+  .zone-dice {
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold);
+    min-width: 32px;
+    text-align: center;
+  }
+  .zone-effect { font-size: 12px; color: #f1948a; flex: 1; }
+  .zone-row.safe {
+    background: rgba(39,174,96,0.08);
+    border-color: rgba(39,174,96,0.2);
+  }
+  .zone-row.safe .zone-effect { color: #82e0aa; }
+
+  /* Chain table */
+  .chain-section { margin-top: 8px; }
+  .chain-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    padding-left: 4px;
+  }
+
+  /* Big cascading disaster section */
+  .cascade-grid { display: flex; flex-direction: column; gap: 10px; }
+
+  .cascade-card {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(201,168,76,0.2);
+    background: rgba(201,168,76,0.04);
+  }
+  .cascade-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(201,168,76,0.08);
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    cursor: pointer;
+    user-select: none;
+  }
+  .cascade-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex: 1;
+  }
+  .cascade-body { display: none; padding: 10px 12px; }
+  .cascade-card.open .cascade-body { display: block; }
+  .cascade-card.open .dis-chevron { transform: rotate(180deg); }
+
+  /* Probability bar */
+  .prob-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .prob-name { font-size: 12px; color: var(--text); min-width: 110px; }
+  .prob-bar-wrap { flex: 1; height: 6px; background: rgba(255,255,255,0.07); border-radius: 3px; }
+  .prob-bar { height: 100%; border-radius: 3px; background: var(--gold); }
+  .prob-pct { font-size: 11px; color: var(--text-dim); min-width: 38px; text-align: right; }
+  .prob-dice-tag {
+    font-size: 10px;
+    color: var(--gold-light);
+    background: rgba(201,168,76,0.12);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 4px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    min-width: 52px;
+    text-align: center;
+  }
+
+  /* Color roll instruction */
+  .instruction-box {
+    background: rgba(201,168,76,0.06);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.7;
+    margin-bottom: 12px;
+  }
+  .instruction-box b { color: var(--gold); }
+
+  /* Bottom padding */
+  .bottom-pad { height: 32px; }
+
+  /* Scrollable */
+  .screen { overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════
+     SCREEN: ROLE SELECT
+════════════════════════════════════ -->
+<div id="screen-role" class="screen active">
+  <div class="role-logo">
+    <div class="game-title">GEN2233 presents</div>
+    <div class="logo-divider"></div>
+    <div class="game-sub">Survive the</div>
+    <div class="game-sub2">Disaster</div>
+    <div class="logo-divider"></div>
+    <div style="font-size:11px;color:var(--text-dim);margin-top:4px;letter-spacing:1px;">อาชีวิตรอดจากภัยพิบัติ</div>
+  </div>
+
+  <div class="role-ask">คุณเป็นใคร? / Who are you?</div>
+
+  <div class="role-buttons">
+    <button class="role-btn player" onclick="setRole('player')">
+      <div class="btn-icon">🧑‍🤝‍🧑</div>
+      <div class="btn-text">
+        <div class="btn-label">PLAYER</div>
+        <div class="btn-desc">ผู้เล่น — ดูคู่มือ Shelter</div>
+      </div>
+    </button>
+    <button class="role-btn moderator" onclick="setRole('moderator')">
+      <div class="btn-icon">📋</div>
+      <div class="btn-text">
+        <div class="btn-label">MODERATOR</div>
+        <div class="btn-desc">ผู้ดำเนินเกม — ตารางภัยพิบัติ</div>
+      </div>
+    </button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: PLAYER
+════════════════════════════════════ -->
+<div id="screen-player" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">← Back</button>
+    <div class="topbar-title">Player Guide</div>
+    <div class="topbar-badge badge-player">PLAYER</div>
+  </div>
+
+  <div class="player-content">
+
+    <!-- CARD 0: All 12 Disasters -->
+    <div class="ref-card">
+      <div class="ref-card-header">
+        <div class="header-icon">⚠️</div>
+        <div>
+          <div class="header-title">ภัยพิบัติทั้งหมด 12 ชนิด</div>
+          <div class="header-sub">ALL DISASTER TYPES</div>
+        </div>
+      </div>
+      <div style="padding:10px 8px 8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div class="disaster-chip chip-blue">
+          <span class="chip-icon">🌀</span>
+          <div><div class="chip-name">Typhoon</div><div class="chip-th">พายุไต้ฝุ่น</div></div>
+        </div>
+        <div class="disaster-chip chip-blue">
+          <span class="chip-icon">🌧️</span>
+          <div><div class="chip-name">Heavy Rain</div><div class="chip-th">ฝนตกหนัก</div></div>
+        </div>
+        <div class="disaster-chip chip-blue">
+          <span class="chip-icon">🏠</span>
+          <div><div class="chip-name">Flooding</div><div class="chip-th">น้ำท่วม</div></div>
+        </div>
+        <div class="disaster-chip chip-brown">
+          <span class="chip-icon">⛰️</span>
+          <div><div class="chip-name">Landslide</div><div class="chip-th">ดินถล่ม</div></div>
+        </div>
+        <div class="disaster-chip chip-orange">
+          <span class="chip-icon">🔥</span>
+          <div><div class="chip-name">Fire</div><div class="chip-th">ไฟไหม้</div></div>
+        </div>
+        <div class="disaster-chip chip-yellow">
+          <span class="chip-icon">⚗️</span>
+          <div><div class="chip-name">Chemical</div><div class="chip-th">สารเคมี</div></div>
+        </div>
+        <div class="disaster-chip chip-red">
+          <span class="chip-icon">☢️</span>
+          <div><div class="chip-name">Nuclear Plant</div><div class="chip-th">นิวเคลียร์</div></div>
+        </div>
+        <div class="disaster-chip chip-purple">
+          <span class="chip-icon">🦠</span>
+          <div><div class="chip-name">Pandemic</div><div class="chip-th">โรคระบาด</div></div>
+        </div>
+        <div class="disaster-chip chip-red">
+          <span class="chip-icon">🗡️</span>
+          <div><div class="chip-name">Sabotage</div><div class="chip-th">ก่อวินาศกรรม</div></div>
+        </div>
+        <div class="disaster-chip chip-purple">
+          <span class="chip-icon">🌊</span>
+          <div><div class="chip-name">Tsunami</div><div class="chip-th">สึนามิ</div></div>
+        </div>
+        <div class="disaster-chip chip-brown">
+          <span class="chip-icon">🌍</span>
+          <div><div class="chip-name">Earthquake</div><div class="chip-th">แผ่นดินไหว</div></div>
+        </div>
+        <div class="disaster-chip chip-orange">
+          <span class="chip-icon">🌋</span>
+          <div><div class="chip-name">Volcanic</div><div class="chip-th">ภูเขาไฟ</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 1+2: Shelter Color Guide + Capacity (merged) -->
+    <div class="ref-card">
+      <div class="ref-card-header">
+        <div class="header-icon">🛡️</div>
+        <div>
+          <div class="header-title">สีของ Shelter &amp; จำนวนคนที่รองรับได้</div>
+          <div class="header-sub">SHELTER COLOR GUIDE &amp; CAPACITY</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:0;padding:8px 8px 4px;border-bottom:1px solid var(--border);">
+        <div style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;padding:0 8px 4px 4px;grid-column:2">Shelter</div>
+        <div style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;padding:0 4px 4px;text-align:center">สี</div>
+        <div style="font-size:10px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase;padding:0 4px 4px;text-align:center">👥 คน</div>
+      </div>
+      <div class="shelter-list">
+        <div class="shelter-row tsunami">
+          <div class="shelter-icon">🌊</div>
+          <div class="shelter-info">
+            <div class="shelter-name">Tsunami Shelter</div>
+          </div>
+          <div style="text-align:center;min-width:36px">
+            <div style="width:18px;height:18px;border-radius:4px;background:#9b59b6;margin:auto;border:2px solid #c39bd3;"></div>
+          </div>
+          <div style="text-align:right;min-width:44px">
+            <div class="shelter-cap">14</div>
+            <div class="cap-label">คน</div>
+          </div>
+        </div>
+        <div class="shelter-row flooding">
+          <div class="shelter-icon">🏠</div>
+          <div class="shelter-info">
+            <div class="shelter-name">Flooding Shelter</div>
+          </div>
+          <div style="text-align:center;min-width:36px">
+            <div style="width:18px;height:18px;border-radius:4px;background:#3498db;margin:auto;border:2px solid #7ec8ff;"></div>
+          </div>
+          <div style="text-align:right;min-width:44px">
+            <div class="shelter-cap">20</div>
+            <div class="cap-label">คน</div>
+          </div>
+        </div>
+        <div class="shelter-row chemical">
+          <div class="shelter-icon">⚗️</div>
+          <div class="shelter-info">
+            <div class="shelter-name">Chemical Shelter</div>
+          </div>
+          <div style="text-align:center;min-width:36px">
+            <div style="width:18px;height:18px;border-radius:4px;background:#f1c40f;margin:auto;border:2px solid #f7dc6f;"></div>
+          </div>
+          <div style="text-align:right;min-width:44px">
+            <div class="shelter-cap">14</div>
+            <div class="cap-label">คน</div>
+          </div>
+        </div>
+        <div class="shelter-row nuclear">
+          <div class="shelter-icon">☢️</div>
+          <div class="shelter-info">
+            <div class="shelter-name">Nuclear Plant Shelter</div>
+          </div>
+          <div style="text-align:center;min-width:36px">
+            <div style="width:18px;height:18px;border-radius:4px;background:#e74c3c;margin:auto;border:2px solid #f1948a;"></div>
+          </div>
+          <div style="text-align:right;min-width:44px">
+            <div class="shelter-cap">6</div>
+            <div class="cap-label">คน</div>
+          </div>
+        </div>
+        <div class="shelter-row underground">
+          <div class="shelter-icon">🚇</div>
+          <div class="shelter-info">
+            <div class="shelter-name">Underground Shelter</div>
+          </div>
+          <div style="text-align:center;min-width:36px">
+            <div style="width:18px;height:18px;border-radius:4px;background:#444;margin:auto;border:2px solid #888;"></div>
+          </div>
+          <div style="text-align:right;min-width:44px">
+            <div class="shelter-cap">20</div>
+            <div class="cap-label">คน</div>
+          </div>
+        </div>
+        <div class="shelter-row open">
+          <div class="shelter-icon">🌳</div>
+          <div class="shelter-info">
+            <div class="shelter-name">Open Area</div>
+          </div>
+          <div style="text-align:center;min-width:36px">
+            <div style="width:18px;height:18px;border-radius:4px;background:#27ae60;margin:auto;border:2px solid #82e0aa;"></div>
+          </div>
+          <div style="text-align:right;min-width:44px">
+            <div class="shelter-cap" style="font-size:12px;font-weight:700;">∞</div>
+            <div class="cap-label">ไม่จำกัด</div>
+          </div>
+        </div>
+      </div>
+      <div class="note-box">
+        ⚠️ <b>เมื่อเกิดภัยพิบัติ</b> ผู้เล่นต้องอพยพเข้า Shelter ให้ทันเพื่อความปลอดภัย<br>
+        <span style="color:#c9a84c">ℹ️</span> <span style="color:var(--text-dim)">หากคนเกินกว่าที่รองรับได้ Shelter อาจแตกและเกิดอันตราย</span>
+      </div>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SCREEN: MODERATOR
+════════════════════════════════════ -->
+<div id="screen-moderator" class="screen">
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()">← Back</button>
+    <div class="topbar-title">Moderator</div>
+    <div class="topbar-badge badge-mod">MOD</div>
+  </div>
+
+  <div class="mod-content">
+
+    <!-- HOW TO USE -->
+    <div class="instruction-box">
+      <b>วิธีใช้:</b> หลังจากเกิดภัยพิบัติในแต่ละรอบ ให้ทอยลูกเต๋า 1D12 อีกครั้ง เพื่อกำหนดภัยพิบัติที่มีโอกาสเกิดขึ้นถัดไปตามตาราง
+    </div>
+
+    <!-- SECTION: All Disasters (merged) -->
+    <div class="mod-section open" id="sec-all">
+      <div class="mod-section-header" onclick="toggleSection('sec-all')">
+        <div class="sec-icon">🎲</div>
+        <div class="sec-title">ตารางภัยพิบัติ &amp; ความน่าจะเป็น</div>
+        <div class="sec-chevron">▼</div>
+      </div>
+      <div class="mod-section-body">
+        <div class="instruction-box">
+          <b>วิธีใช้:</b> หลังเกิดภัยพิบัติในแต่ละรอบ ให้ทอยลูกเต๋า 1D12 อีกครั้งเพื่อกำหนดภัยพิบัติรอบถัดไปตามตาราง
+        </div>
+
+        <div class="disaster-grid">
+
+          <div class="disaster-card dc-typhoon" id="dc-typhoon">
+            <div class="disaster-header" onclick="toggleCard('dc-typhoon')">
+              <div class="disaster-icon">🌀</div>
+              <div class="disaster-name">Typhoon</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–6</div><div class="outcome-name">🌧️ Heavy Rain</div><div class="outcome-pct">50%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">7–10</div><div class="outcome-name">🏠 Flooding</div><div class="outcome-pct">33%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">11–12</div><div class="outcome-name">⛰️ Landslide</div><div class="outcome-pct">17%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-nuclear" id="dc-nuclear-init">
+            <div class="disaster-header" onclick="toggleCard('dc-nuclear-init')">
+              <div class="disaster-icon">☢️</div>
+              <div class="disaster-name">Nuclear Plant</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–4</div><div class="outcome-name">🔥 Fire</div><div class="outcome-pct">33%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">5–8</div><div class="outcome-name">⚗️ Chemical</div><div class="outcome-pct">33%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">9–12</div><div class="outcome-name">🦠 Pandemic</div><div class="outcome-pct">33%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-pandemic" id="dc-pandemic-init">
+            <div class="disaster-header" onclick="toggleCard('dc-pandemic-init')">
+              <div class="disaster-icon">🦠</div>
+              <div class="disaster-name">Pandemic — Zone Deaths</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="zone-table">
+                <div class="zone-row"><div class="zone-dice">1</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 1 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">2</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 2 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">3</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 3 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">4</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 4 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">5</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 5 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">6</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 6 จะตายทั้งหมด</div></div>
+                <div class="zone-row safe"><div class="zone-dice">7–12</div><div class="zone-effect">✅ ผู้เล่นทุกคนรอด</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-sabotage" id="dc-sabotage-init">
+            <div class="disaster-header" onclick="toggleCard('dc-sabotage-init')">
+              <div class="disaster-icon">🗡️</div>
+              <div class="disaster-name">Sabotage — Zone Deaths</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="zone-table">
+                <div class="zone-row"><div class="zone-dice">1</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 1 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">2</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 2 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">3</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 3 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">4</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 4 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">5</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 5 จะตายทั้งหมด</div></div>
+                <div class="zone-row"><div class="zone-dice">6</div><div class="zone-effect">ผู้เล่นที่อยู่ใน โซน 6 จะตายทั้งหมด</div></div>
+                <div class="zone-row safe"><div class="zone-dice">7–12</div><div class="zone-effect">✅ ผู้เล่นทุกคนรอด</div></div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="disaster-card dc-earth" id="cas-earthquake">
+            <div class="disaster-header" onclick="toggleCard('cas-earthquake')">
+              <div class="disaster-icon">🌍</div>
+              <div class="disaster-name">Earthquake</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–5</div><div class="outcome-name">⛰️ Landslide</div><div class="outcome-pct">41.7%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">6–8</div><div class="outcome-name">🏠 Flooding</div><div class="outcome-pct">25%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">9–10</div><div class="outcome-name">🌋 Volcanic</div><div class="outcome-pct">16.7%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">11</div><div class="outcome-name">🌊 Tsunami</div><div class="outcome-pct">8.3%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">12</div><div class="outcome-name">☢️ Nuclear Plants</div><div class="outcome-pct">8.3%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-tsunami" id="cas-tsunami">
+            <div class="disaster-header" onclick="toggleCard('cas-tsunami')">
+              <div class="disaster-icon">🌊</div>
+              <div class="disaster-name">Tsunami</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–5</div><div class="outcome-name">🏠 Flooding</div><div class="outcome-pct">41.7%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">6–8</div><div class="outcome-name">⚗️ Chemicals</div><div class="outcome-pct">25%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">9–10</div><div class="outcome-name">☢️ Nuclear Plants</div><div class="outcome-pct">16.7%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">11–12</div><div class="outcome-name">🦠 Pandemic</div><div class="outcome-pct">16.6%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-land" id="cas-landslide">
+            <div class="disaster-header" onclick="toggleCard('cas-landslide')">
+              <div class="disaster-icon">⛰️</div>
+              <div class="disaster-name">Landslide</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–7</div><div class="outcome-name">🏠 Flooding</div><div class="outcome-pct">58.3%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">8–12</div><div class="outcome-name">🔥 Fire</div><div class="outcome-pct">41.7%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-flood" id="cas-flooding">
+            <div class="disaster-header" onclick="toggleCard('cas-flooding')">
+              <div class="disaster-icon">🏠</div>
+              <div class="disaster-name">Flooding</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–6</div><div class="outcome-name">⛰️ Landslide</div><div class="outcome-pct">50%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">7–10</div><div class="outcome-name">🦠 Pandemic</div><div class="outcome-pct">33.3%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">11–12</div><div class="outcome-name">🗡️ Sabotage</div><div class="outcome-pct">16.7%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-rain" id="cas-heavyrain">
+            <div class="disaster-header" onclick="toggleCard('cas-heavyrain')">
+              <div class="disaster-icon">🌧️</div>
+              <div class="disaster-name">Heavy Rain</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–8</div><div class="outcome-name">🏠 Flooding</div><div class="outcome-pct">66.7%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">9–12</div><div class="outcome-name">⛰️ Landslide</div><div class="outcome-pct">33.3%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-fire" id="cas-fire">
+            <div class="disaster-header" onclick="toggleCard('cas-fire')">
+              <div class="disaster-icon">🔥</div>
+              <div class="disaster-name">Fire</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–6</div><div class="outcome-name">⚗️ Chemicals</div><div class="outcome-pct">50%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">7–12</div><div class="outcome-name">🦠 Pandemic</div><div class="outcome-pct">50%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-chem" id="cas-chemical">
+            <div class="disaster-header" onclick="toggleCard('cas-chemical')">
+              <div class="disaster-icon">⚗️</div>
+              <div class="disaster-name">Chemical</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–9</div><div class="outcome-name">🔥 Fire</div><div class="outcome-pct">75%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">10–11</div><div class="outcome-name">🦠 Pandemic</div><div class="outcome-pct">16.7%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">12</div><div class="outcome-name">🌧️ Heavy Rain</div><div class="outcome-pct">8.3%</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="disaster-card dc-volc" id="cas-volcanic">
+            <div class="disaster-header" onclick="toggleCard('cas-volcanic')">
+              <div class="disaster-icon">🌋</div>
+              <div class="disaster-name">Volcanic</div>
+              <div class="dis-chevron">▼</div>
+            </div>
+            <div class="disaster-body">
+              <div class="outcome-list">
+                <div class="outcome-row"><div class="outcome-dice">1–8</div><div class="outcome-name">🌍 Earthquake</div><div class="outcome-pct">66.7%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">9–11</div><div class="outcome-name">⛰️ Landslide</div><div class="outcome-pct">25%</div></div>
+                <div class="outcome-row"><div class="outcome-dice">12</div><div class="outcome-name">🔥 Fire</div><div class="outcome-pct">8.3%</div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-pad"></div>
+  </div>
+</div>
+
+<script>
+  function setRole(role) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + role).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goBack() {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-role').classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function toggleSection(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function toggleCard(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  function toggleCascade(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+</script>
+</body>
+</html>
